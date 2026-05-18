@@ -1,0 +1,42 @@
+# fly.toml — Fly.io deployment configuration
+# Deploy with: fly deploy
+# Set secrets with: fly secrets set KEY=value
+
+app = "apartment-community-api"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "connections"
+    hard_limit = 200
+    soft_limit = 150
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 512
+
+# Non-secret environment variables only.
+# All secrets (DATABASE_URL, CLERK_SECRET_KEY, etc.) must be set via:
+#   fly secrets set DATABASE_URL="postgresql://..."
+[env]
+  NODE_ENV = "production"
+  PORT = "3000"
+
+# Health check — Fly.io uses this to determine if a machine is ready.
+[[services.http_checks]]
+  interval = "15s"
+  timeout = "5s"
+  grace_period = "10s"
+  method = "GET"
+  path = "/api/health"

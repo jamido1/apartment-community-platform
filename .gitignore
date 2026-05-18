@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+
+# Environment files (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# TypeScript incremental cache
+*.tsbuildinfo
+
+# Drizzle migrations meta (keep migrations, not meta)
+# Uncomment if you want to ignore drizzle meta:
+# drizzle/.drizzle/
+
+# Coverage
+coverage/
+
+# Logs
+*.log
+pino.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Fly.io
+.fly/
+
+# Claude Code — local AI assistant config (not for source control)
+.claude/
+CLAUDE.md
+ARCHITECTURE.md
