@@ -73,6 +73,7 @@ async function bootstrap() {
     const { AnnouncementSendJob } = await import('./announcements/announcement-send.job');
     const { AnnouncementSchedulerJob } = await import('./announcements/announcement-scheduler.job');
     const { AutoReplyJob } = await import('./messaging/jobs/auto-reply.job');
+    const { ExpireListingsJob } = await import('./marketplace/jobs/expire-listings.job');
     const {
       initInngestFunctions,
       revokeExpiredResidentsFunction,
@@ -81,6 +82,7 @@ async function bootstrap() {
       announcementSendFunction,
       announcementSchedulerFunction,
       autoReplyFunction,
+      expireListingsFunction,
     } = await import('./jobs/inngest.functions');
     const { inngest } = await import('./jobs/inngest.client');
     initInngestFunctions(
@@ -90,6 +92,7 @@ async function bootstrap() {
       app.get(AnnouncementSendJob),
       app.get(AnnouncementSchedulerJob),
       app.get(AutoReplyJob),
+      app.get(ExpireListingsJob),
     );
     app.use(
       '/api/inngest',
@@ -102,6 +105,7 @@ async function bootstrap() {
           announcementSendFunction,
           announcementSchedulerFunction,
           autoReplyFunction,
+          expireListingsFunction,
         ],
       }),
     );

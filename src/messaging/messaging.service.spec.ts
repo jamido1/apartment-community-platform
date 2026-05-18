@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ForbiddenException, BadRequestException, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, BadRequestException } from '@nestjs/common';
 import type { BearerUser } from '@/common/guards/bearer-auth.guard';
 
 vi.mock('@/jobs/inngest.client', () => ({
@@ -47,7 +47,7 @@ function makeRepo(overrides: Partial<MessagingRepository> = {}): MessagingReposi
 const config = { get: vi.fn().mockReturnValue(undefined) } as unknown as import('@nestjs/config').ConfigService<import('@/config/env').Env>;
 
 function caller(id = 'user-1'): BearerUser {
-  return { id, clerkId: `clerk-${id}`, email: `${id}@test.com`, name: 'Test', phone: null, isSystemOwner: false, createdAt: new Date() };
+  return { id, clerkId: `clerk-${id}`, email: `${id}@test.com`, name: 'Test', phone: null, isSystemOwner: false, systemRole: null, createdAt: new Date() };
 }
 
 describe('MessagingService', () => {

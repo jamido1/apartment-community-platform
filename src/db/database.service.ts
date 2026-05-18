@@ -79,6 +79,22 @@ export class DatabaseService implements OnApplicationBootstrap, OnApplicationShu
     });
   }
 
+  /**
+   * Opens a transaction with a sentinel user_id of 'system' and no org context.
+   * Used exclusively by Inngest background jobs that run outside any HTTP request.
+   * The corresponding listing_select_system / listing_update_system RLS policies
+   * on the listings table match this sentinel.  Never use for user-scoped queries.
+   */
+  async withSystemContext<T>(callback: (tx: DrizzleDB) => Promise<T>): Promise<T> {
+    return this.db.transaction(async (tx) => {
+      await tx.execute(
+        sql`SELECT set_config('app.current_user_id', 'system', true),
+                   set_config('app.current_org_id', '', true)`,
+      );
+      return callback(tx as unknown as DrizzleDB);
+    });
+  }
+
   async onApplicationBootstrap(): Promise<void> {
     try {
       await this.db.execute(sql`SELECT 1`);

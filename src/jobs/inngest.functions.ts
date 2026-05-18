@@ -12,6 +12,7 @@ import type { AnnouncementSchedulerJob } from '@/announcements/announcement-sche
 import { ANNOUNCEMENT_SEND_EVENT } from '@/announcements/announcement-send.job';
 import type { AutoReplyJob } from '@/messaging/jobs/auto-reply.job';
 import { AUTO_REPLY_EVENT } from '@/messaging/jobs/auto-reply.job';
+import type { ExpireListingsJob } from '@/marketplace/jobs/expire-listings.job';
 
 // Set after NestJS bootstrap via initInngestFunctions()
 let revokeJob: RevokeExpiredResidentsJob | null = null;
@@ -20,6 +21,7 @@ let deliverJob: NotificationDeliverJob | null = null;
 let announcementSendJob: AnnouncementSendJob | null = null;
 let announcementSchedulerJob: AnnouncementSchedulerJob | null = null;
 let autoReplyJob: AutoReplyJob | null = null;
+let expireListingsJob: ExpireListingsJob | null = null;
 
 export function initInngestFunctions(
   revoke: RevokeExpiredResidentsJob,
@@ -28,6 +30,7 @@ export function initInngestFunctions(
   annSend: AnnouncementSendJob,
   annScheduler: AnnouncementSchedulerJob,
   autoReply: AutoReplyJob,
+  expireListings: ExpireListingsJob,
 ): void {
   revokeJob = revoke;
   fanoutJob = fanout;
@@ -35,6 +38,7 @@ export function initInngestFunctions(
   announcementSendJob = annSend;
   announcementSchedulerJob = annScheduler;
   autoReplyJob = autoReply;
+  expireListingsJob = expireListings;
 }
 
 export const revokeExpiredResidentsFunction = inngest.createFunction(
@@ -103,5 +107,14 @@ export const autoReplyFunction = inngest.createFunction(
   async ({ event }) => {
     if (!autoReplyJob) throw new Error('AutoReplyJob not initialised');
     return autoReplyJob.run(event as Parameters<typeof autoReplyJob.run>[0]);
+  },
+);
+
+export const expireListingsFunction = inngest.createFunction(
+  { id: 'expire-listings', name: 'Expire marketplace listings past their expiry date' },
+  { cron: '0 2 * * *' },
+  async () => {
+    if (!expireListingsJob) throw new Error('ExpireListingsJob not initialised');
+    return expireListingsJob.run();
   },
 );

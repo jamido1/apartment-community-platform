@@ -23,6 +23,7 @@ import { NotificationsModule } from '@/notifications/notifications.module';
 import { WebhooksModule } from '@/webhooks/webhooks.module';
 import { AnnouncementsModule } from '@/announcements/announcements.module';
 import { MessagingModule } from '@/messaging/messaging.module';
+import { MarketplaceModule } from '@/marketplace/marketplace.module';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { MessagingModule } from '@/messaging/messaging.module';
     WebhooksModule,
     AnnouncementsModule,
     MessagingModule,
+    MarketplaceModule,
   ],
 
   providers: [
@@ -115,6 +117,22 @@ export class AppModule implements NestModule {
         { path: 'me/reports/:reportId/snapshot', method: RequestMethod.POST },
         { path: 'me/ably-token', method: RequestMethod.POST },
         { path: 'me/attachments/upload-url', method: RequestMethod.POST },
+        // Resident marketplace — uses BearerAuthGuard, no X-Organization-Id header
+        { path: 'me/marketplace/categories', method: RequestMethod.GET },
+        { path: 'me/marketplace/prohibited-items', method: RequestMethod.GET },
+        { path: 'me/marketplace/prohibited-items/acknowledge', method: RequestMethod.POST },
+        { path: 'me/marketplace/listings', method: RequestMethod.GET },
+        { path: 'me/marketplace/listings', method: RequestMethod.POST },
+        { path: 'me/marketplace/listings/:id', method: RequestMethod.GET },
+        { path: 'me/marketplace/listings/:id', method: RequestMethod.PATCH },
+        { path: 'me/marketplace/listings/:id', method: RequestMethod.DELETE },
+        { path: 'me/marketplace/listings/:id/images', method: RequestMethod.POST },
+        { path: 'me/marketplace/listings/:id/report', method: RequestMethod.POST },
+        { path: 'me/marketplace/listings/:id/transactions', method: RequestMethod.POST },
+        { path: 'me/marketplace/transactions', method: RequestMethod.GET },
+        { path: 'me/marketplace/transactions/:transactionId', method: RequestMethod.PATCH },
+        { path: 'me/marketplace/transactions/:transactionId/ratings', method: RequestMethod.POST },
+        { path: 'me/marketplace/users/:userId/rating-stats', method: RequestMethod.GET },
         // Resident invitation accept — token-based, auth optional
         { path: 'resident-invitations/:token/accept', method: RequestMethod.POST },
         // Webhooks — authenticated by their own signature guards, not Clerk

@@ -286,7 +286,7 @@ describe('Tenant isolation — MessagingService', () => {
 
   it('sendAsResident() injects senderUserId from BearerUser, not from request body', async () => {
     const { service, repo } = makeMessagingService('org-A', 'user-A');
-    const bearerUser = { id: 'user-A', clerkId: 'clerk-A', email: 'a@test.com', name: 'A', phone: null, isSystemOwner: false, createdAt: new Date() };
+    const bearerUser = { id: 'user-A', clerkId: 'clerk-A', email: 'a@test.com', name: 'A', phone: null, isSystemOwner: false, systemRole: null, createdAt: new Date() };
     await service.sendAsResident(bearerUser, 'org-A', 'conv-1', { body: 'hi' });
     const [, calledUserId, data] = (repo.createMessage as ReturnType<typeof vi.fn>).mock.calls[0] as [string, string, { senderUserId: string; organizationId: string }];
     expect(calledUserId).toBe('user-A');
@@ -300,7 +300,7 @@ describe('Tenant isolation — ConversationsService', () => {
 
   it('createConversation() passes orgId and propertyId from the resolved context, not free-form params', async () => {
     const { service, repo } = makeConversationsService('org-A', 'user-A');
-    const bearerUser = { id: 'user-A', clerkId: 'clerk-A', email: 'a@test.com', name: 'A', phone: null, isSystemOwner: false, createdAt: new Date() };
+    const bearerUser = { id: 'user-A', clerkId: 'clerk-A', email: 'a@test.com', name: 'A', phone: null, isSystemOwner: false, systemRole: null, createdAt: new Date() };
     await service.createConversation(bearerUser, 'org-A', {
       type: 'resident_resident',
       propertyId: 'prop-1',

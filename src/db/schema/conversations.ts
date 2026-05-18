@@ -18,7 +18,7 @@ export const conversations = pgTable(
   (table) => [
     index('idx_conversations_org_property').on(table.organizationId, table.propertyId),
     index('idx_conversations_last_message').on(table.lastMessageAt),
-    check('chk_conversation_type', sql`${table.type} IN ('pm_resident', 'resident_resident')`),
+    check('chk_conversation_type', sql`${table.type} IN ('pm_resident', 'resident_resident', 'listing_inquiry')`),
   ],
 );
 
